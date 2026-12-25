@@ -1,0 +1,31 @@
+#!/bin/sh
+GameName="Peggle"
+GameDir="Peggle"
+GameExecutable="launch.sh"
+GameDataFile="launch.sh"
+KillAudioserver=1
+PerformanceMode=0
+Arguments=""
+
+unset LD_PRELOAD
+export ONION_PORT=1
+touch /tmp/disable_menu_button
+
+PORTDIR="$(dirname "$0")"
+if [ -d "$PORTDIR/Games/Peggle" ]; then
+    GAMEDIR="$PORTDIR/Games/Peggle"
+elif [ -d "$PORTDIR/../../Games/Peggle" ]; then
+    GAMEDIR="$PORTDIR/../../Games/Peggle"
+elif [ -d "$PORTDIR/../Games/Peggle" ]; then
+    GAMEDIR="$PORTDIR/../Games/Peggle"
+else
+    GAMEDIR="/mnt/SDCARD/Roms/PORTS/Games/Peggle"
+fi
+
+if [ -f "/mnt/SDCARD/Emu/PORTS/launch_standalone.sh" ]; then
+    /mnt/SDCARD/Emu/PORTS/launch_standalone.sh "$GameName" "$GameDir" "$GameExecutable" "$Arguments" "$GameDataFile" "$KillAudioserver" "$PerformanceMode"
+else
+    cd "$GAMEDIR" && ./launch.sh
+fi
+
+rm -f /tmp/disable_menu_button

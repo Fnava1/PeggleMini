@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <TargetMiyoo>true</TargetMiyoo>
+    <DefineConstants>$(DefineConstants);MIYOO</DefineConstants>
+    <RootNamespace>Peggle.Miyoo</RootNamespace>
+    <AssemblyName>PeggleMiyoo</AssemblyName>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <RuntimeIdentifier>linux-arm</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <PublishTrimmed>true</PublishTrimmed>
+    <TrimMode>partial</TrimMode>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+  </PropertyGroup>
+  <ItemGroup>
+    <TrimmerRootAssembly Include="PeggleMiyoo" RootMode="All" />
+    <TrimmerRootAssembly Include="PeggleGame" RootMode="All" />
+    <TrimmerRootAssembly Include="SexyFramework" RootMode="All" />
+    <TrimmerRootAssembly Include="MiyooXna" RootMode="All" />
+    <TrimmerRootAssembly Include="NVorbis" RootMode="All" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\MiyooXna\MiyooXna.csproj" />
+    <ProjectReference Include="..\SexyFramework\SexyFramework.csproj" />
+    <ProjectReference Include="..\Peggle\Peggle.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,60 @@
+# Build outputs & IDE artifacts
+bin/
+obj/
+.vs/
+.idea/
+*.user
+*.pdb
+*.tmp
+*.bak
+*.log
+
+# Compiled Miyoo native binaries & packaged runtime outputs
+MiyooNative/*.so
+MiyooNative/*.o
+MiyooNative/peggle_opt
+MiyooNative/peggle_opt_host
+MiyooNative/peggle_opt_host.exe
+packaging/**/*.dll
+packaging/**/*.so
+packaging/**/peggle_opt
+packaging/**/PeggleMiyoo
+packaging/**/userdata/
+
+# Distribution staging & release archives
+dist/
+/distribution/
+/distribution/out/
+/app-icons/
+/tools/
+/references/
+/.re/
+/decompilation/
+
+# Copyrighted / external game assets (BYOD — not tracked in source repo)
+Peggle/Content.HD/
+Peggle/Content.iPhone/
+Peggle/Content.Shared/
+*.ipa
+*.pak
+*.mtex
+userdata/
+
+# Unused upstream platform targets & legacy files
+Peggle.Android/
+Peggle.iOS/
+Peggle.Desktop/
+.github/
+PeggleClassic.sln
+BUILDING.md
+alsoft.ini
+
+# Local agent, workflow, and credential helper files
+.claude/
+.trail/
+.agents/
+.gemini/
+AGENTS.md
+CLAUDE.md
+TO DO.md
+empty_askpass.bat
