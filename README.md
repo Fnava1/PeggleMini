@@ -61,7 +61,7 @@
 ### 1. Build Native ARMv7 Backend (`libpeggle_miyoo.so` & `peggle_opt`)
 
 ```bash
-docker run --rm -v "$(pwd)/MiyooNative:/work" -w /work aemiii91/miyoomini-toolchain:latest make
+docker run --rm -v "$(pwd)/MiyooNative:/work" -w /work aemiii91/miyoomini-toolchain:latest bash -lc 'export PATH=/opt/miyoomini-toolchain/usr/bin:$PATH; make'
 ```
 
 This outputs:

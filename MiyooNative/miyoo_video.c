@@ -149,14 +149,17 @@ static void* raster_worker_main(void* arg) {
     for (;;) {
         int spins = 0;
         int st;
-        while ((st = __atomic_load_n(&s_rast_state, __ATOMIC_ACQUIRE)) == 0) {
-            if (++spins < 3000) {
+        while ((st = __atomic_load_n(&s_rast_state, __ATOMIC_ACQUIRE)) == 0 || st == 2) {
+            if (st == 0 && ++spins < 3000) {
                 __asm__ __volatile__("yield" ::: "memory");
             } else {
                 pthread_mutex_lock(&s_rast_mtx);
-                if (__atomic_load_n(&s_rast_state, __ATOMIC_ACQUIRE) == 0) {
-                    __atomic_store_n(&s_rast_state, 2, __ATOMIC_RELEASE);
-                    pthread_cond_wait(&s_rast_cond, &s_rast_mtx);
+                int expected = 0;
+                if (__atomic_load_n(&s_rast_state, __ATOMIC_ACQUIRE) == 2 ||
+                    __atomic_compare_exchange_n(&s_rast_state, &expected, 2, 0, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE)) {
+                    while (__atomic_load_n(&s_rast_state, __ATOMIC_ACQUIRE) == 2) {
+                        pthread_cond_wait(&s_rast_cond, &s_rast_mtx);
+                    }
                 }
                 pthread_mutex_unlock(&s_rast_mtx);
                 spins = 0;

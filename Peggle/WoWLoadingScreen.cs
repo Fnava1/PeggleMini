@@ -231,6 +231,46 @@ namespace Sexy
                 mBallBounceCounter = 0;
             }
             float aTarget = mApp.mLoadingThreadCompleted ? 1.0f : 0.9999f;
+#if MIYOO
+            if (mApp.mLoadingThreadCompleted)
+            {
+                // Match normal Peggle LoadingScreen speed once LoadingThreadProc finishes (skip PC 12.5s artificial wait).
+                if (mState == 0)
+                {
+                    mState = 1;
+                    mPrevState = 1;
+                    mStateCounter = 0;
+                    mStateDuration = 100;
+                    mWoWDisplayPct = 0;
+                }
+                if (mLoadingPct < 1.0f)
+                {
+                    mLoadingPct = Math.Min(1.0f, mLoadingPct + 0.04f);
+                    mNumLights = (int)(mLoadingPct * 25);
+                    if (mLoadingPct >= 1.0f)
+                    {
+                        mDoneFlashCounter = 1;
+                        FinishLoading();
+                        mPlayButton.SetVisible(mState != 0);
+                    }
+                }
+            }
+            else
+            {
+                float aTimed = (aCount - 250) * 0.001f;
+                if (aTimed > 0.99f)
+                {
+                    aTimed = 0.99f;
+                }
+                aTarget = Math.Max(0, Math.Min(aTimed, aTarget));
+                if (mLoadingPct < aTarget)
+                {
+                    mLoadingPct = Math.Min(mLoadingPct + 0.00126f, aTarget);
+                    mNumLights = (int)(mLoadingPct * 25);
+                }
+            }
+            mWoWDisplayPct = Math.Min(1.0f, mWoWDisplayPct + (mLoadingDone ? 0.008f : 0.00115f));
+#else
             float aTimed = (aCount - 250) * 0.001f;
             if (!mApp.mLoadingThreadCompleted && aTimed > 0.99f)
             {
@@ -249,6 +289,7 @@ namespace Sexy
                 }
             }
             mWoWDisplayPct = Math.Min(1.0f, mWoWDisplayPct + 0.00115f);
+#endif
             if (mWoWDisplayPct > 0.42f)
             {
                 mLogoCounter2++;
