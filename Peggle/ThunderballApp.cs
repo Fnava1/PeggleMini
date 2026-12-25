@@ -436,7 +436,11 @@ namespace Sexy
 #endif
             mProdName = "Peggle";
             mLazyResourceLoading = true;
+#if MIYOO
+            mLocalTime = GetMiyooLocalTime();
+#else
             mLocalTime = DateTime.Now;
+#endif
             mNightsMode = false;
             mFirstLaunchDayPassed = false;
             // The original requires the Nights unlock purchase; this port treats Nights as owned.
@@ -813,7 +817,11 @@ namespace Sexy
             RegistryWriteInteger("MenuTheme", theTheme);
             if (theTheme == MenuTheme.MENU_THEME_TIME)
             {
+#if MIYOO
+                mTimeNights = GetMiyooLocalTime().Hour > 18;
+#else
                 mTimeNights = DateTime.Now.Hour > 18;
+#endif
             }
             ApplyMenuTheme();
         }
@@ -1434,7 +1442,11 @@ namespace Sexy
             mMaxStage = maxStage;
             mMaxLevel = maxLevel;
             mNextReplayId = nextReplayId;
+#if MIYOO
+            mLocalTime = GetMiyooLocalTime();
+#else
             mLocalTime = DateTime.Now;
+#endif
             mFirstLaunchDayPassed = false;
             RegistryReadInteger("FirstLaunchTimeHour", ref mFirstLaunchHour);
             RegistryReadInteger("FirstLaunchTimeDay", ref mFirstLaunchDay);
@@ -1624,6 +1636,55 @@ namespace Sexy
         }
 
 #if MIYOO
+        /// <summary>
+        /// .NET 8 with InvariantGlobalization=true ignores POSIX TZ strings like OnionOS's "UTC+06:00"
+        /// and falls back to UTC. Parse TZ (or /mnt/SDCARD/.tmp_update/config/.tz) so Time-based Day/Nights
+        /// matches the Miyoo's real local clock in every timezone.
+        /// </summary>
+        private static DateTime GetMiyooLocalTime()
+        {
+            try
+            {
+                string tz = Environment.GetEnvironmentVariable("TZ");
+                if (string.IsNullOrWhiteSpace(tz) && System.IO.File.Exists("/mnt/SDCARD/.tmp_update/config/.tz"))
+                {
+                    tz = System.IO.File.ReadAllText("/mnt/SDCARD/.tmp_update/config/.tz");
+                }
+                if (!string.IsNullOrWhiteSpace(tz))
+                {
+                    tz = tz.Trim();
+                    int idx = tz.IndexOfAny(new[] { '+', '-' });
+                    if (idx >= 0 && idx + 1 < tz.Length)
+                    {
+                        // POSIX TZ sign is inverted: "UTC+06:00" means 6 hours behind UTC (UTC - 6h).
+                        int sign = tz[idx] == '+' ? -1 : 1;
+                        string off = tz.Substring(idx + 1);
+                        int hours = 0, mins = 0;
+                        int colon = off.IndexOf(':');
+                        if (colon > 0)
+                        {
+                            int.TryParse(off.Substring(0, colon), out hours);
+                            string mStr = off.Substring(colon + 1);
+                            int endM = 0;
+                            while (endM < mStr.Length && char.IsDigit(mStr[endM])) endM++;
+                            if (endM > 0) int.TryParse(mStr.Substring(0, endM), out mins);
+                        }
+                        else
+                        {
+                            int endH = 0;
+                            while (endH < off.Length && char.IsDigit(off[endH])) endH++;
+                            if (endH > 0) int.TryParse(off.Substring(0, endH), out hours);
+                        }
+                        return DateTime.UtcNow.AddMinutes(sign * (hours * 60 + mins));
+                    }
+                }
+            }
+            catch
+            {
+            }
+            return DateTime.Now;
+        }
+
         /// <summary>
         /// Safely persists an in-progress level and sets RestoreLocation=1 when exiting via MENU during active play.
         /// Runs BEFORE CleanupScreens clears mBoard, ONLY during active gameplay (never in menus, replays,
