@@ -73,8 +73,13 @@ if [ -f "/sys/class/graphics/fb0/virtual_size" ] && command -v fbset >/dev/null 
     fi
 fi
 
+# Guard against launching before BYOD Content/ assets are copied (prevents empty .miyoo_opt_v1 marker)
+if [ ! -d "$DIR/Content/images" ]; then
+    exit 1
+fi
+
 # Auto-optimize raw assets on first launch on console (skipped instantly if pre-optimized)
-if [ ! -f "$DIR/Content/.miyoo_opt_v1" ] && [ -x "$DIR/peggle_opt" ] && [ -d "$DIR/Content" ]; then
+if [ ! -f "$DIR/Content/.miyoo_opt_v1" ] && [ -x "$DIR/peggle_opt" ]; then
     "$DIR/peggle_opt" "$DIR/Content" >/dev/null 2>&1 || true
 fi
 

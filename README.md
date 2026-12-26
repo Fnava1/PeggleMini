@@ -37,18 +37,21 @@
 
 ## Installation (OnionOS)
 
-1. Download the latest release ZIP from the [**Releases**](../../releases) page.
-2. Extract the archive to the root of your Miyoo microSD card so files land under:
+1. Download **`Peggle_Miyoo_BYOD.zip`** from the [**Releases**](../../releases) page and extract it to the root of your Miyoo microSD card so files land under:
    ```text
    /mnt/SDCARD/Roms/PORTS/
    ├── Games/Peggle/
    ├── Shortcuts/Puzzle games/Peggle.port
    └── Imgs/Peggle.png
    ```
-3. On your Miyoo, open **Games → Ports → `~Import ports`** (or launch directly from **Ports → Puzzle games → Peggle**).
-4. *(Optional)* To add custom Peggle Nights `.pak` level packs, copy them into `/mnt/SDCARD/Roms/PORTS/Games/Peggle/levelpacks/`.
-
-> **BYOD / Raw Assets Note:** If you build from source and supply unoptimized `Content/` files (`Content.Shared` + `Content.HD` from [`aidrum/peggle-enhanced`](https://github.com/aidrum/peggle-enhanced)) without `Content/.miyoo_opt_v1`, `launch.sh` will automatically run `peggle_opt` once on the console to convert textures to `.mtex` and SFX to 22.05 kHz mono.
+2. Download **`PeggleHD-windows-x64.zip`** (or `PeggleHD-linux-x64.tar.gz`) from the [**`aidrum/peggle-enhanced` Releases**](https://github.com/aidrum/peggle-enhanced/releases) page, and copy its **`Content/`** folder directly into:
+   ```text
+   /mnt/SDCARD/Roms/PORTS/Games/Peggle/Content/
+   ```
+   *(No PC tools or scripts required — just copy the `Content/` folder as-is.)*
+3. On your Miyoo, open **Games → Ports → `~Import ports`**, then launch **Ports → Puzzle games → Peggle**.
+4. **First Launch (Automatic On-Console Optimization):** On the first run, `peggle_opt` will automatically convert the raw textures to native 16-bit `.mtex` and downsample SFX to 22.05 kHz mono directly on your Miyoo (~1.5–3 minutes with an on-screen progress bar), then launch the game automatically. Every subsequent launch skips optimization in 0 ms.
+5. *(Optional)* To add custom Peggle Nights `.pak` level packs, copy them into `/mnt/SDCARD/Roms/PORTS/Games/Peggle/levelpacks/`.
 
 ---
 
